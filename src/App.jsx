@@ -38,6 +38,13 @@ import AnalyticsMarketTrends from './pages/AnalyticsMarketTrends'
 import AnalyticsUsers from './pages/AnalyticsUsers'
 import AnalyticsRevenue from './pages/AnalyticsRevenue'
 
+// Advanced Features
+import PaymentPage from './pages/PaymentPage'
+import CaptchaForm from './pages/CaptchaForm'
+import AdvancedAnalytics from './pages/AdvancedAnalytics'
+import ChatSystem from './pages/ChatSystem'
+import NotificationCenter from './pages/NotificationCenter'
+
 function App() {
   const [currentPage, setCurrentPage] = useState('landing')
   const [userRole, setUserRole] = useState(null)
@@ -96,6 +103,17 @@ function App() {
       {currentPage === 'analyticsMarketTrends' && <AnalyticsMarketTrends navigateTo={navigateTo} />}
       {currentPage === 'analyticsUsers' && <AnalyticsUsers navigateTo={navigateTo} />}
       {currentPage === 'analyticsRevenue' && <AnalyticsRevenue navigateTo={navigateTo} />}
+
+      {/* Advanced Features */}
+      {currentPage === 'payment' && <PaymentPage navigateTo={navigateTo} cart={JSON.parse(localStorage.getItem('cart') || '[]')} />}
+      {currentPage === 'captcha' && <CaptchaForm navigateTo={navigateTo} onSuccess={() => navigateTo('login')} />}
+      {currentPage === 'advancedAnalytics' && <AdvancedAnalytics userRole={userRole} />}
+      {currentPage === 'chat' && <ChatSystem currentUser={userData?.email} />}
+      
+      {/* Notification Center */}
+      <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 9999 }}>
+        <NotificationCenter />
+      </div>
     </div>
   )
 }
