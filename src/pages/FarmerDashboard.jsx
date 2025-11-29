@@ -1,39 +1,137 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { getProducts, createProduct, updateProduct, deleteProduct } from '../utils/api'
 import '../styles/FarmerDashboard.css'
 
 export default function FarmerDashboard({ userData, handleLogout }) {
   const [activeTab, setActiveTab] = useState('products')
-  const [products, setProducts] = useState([
-    { id: 1, name: 'Wheat', quantity: '100 kg', price: '₹2/kg', status: 'Available' },
-    { id: 2, name: 'Rice', quantity: '50 kg', price: '₹3/kg', status: 'Available' },
-    { id: 3, name: 'Corn', quantity: '75 kg', price: '₹1.5/kg', status: 'Sold Out' }
-  ])
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [orders, setOrders] = useState([
     { id: 101, buyer: 'User1', product: 'Wheat', qty: '20 kg', amount: '₹40', status: 'Pending' },
     { id: 102, buyer: 'User2', product: 'Rice', qty: '10 kg', amount: '₹30', status: 'Delivered' },
     { id: 103, buyer: 'User3', product: 'Wheat', qty: '15 kg', amount: '₹30', status: 'In Transit' }
   ])
-  const [newProduct, setNewProduct] = useState({ name: '', quantity: '', price: '' })
+  const [newProduct, setNewProduct] = useState({ 
+    name: '', 
+    description: '',
+    quantity: '', 
+    price: '',
+    unit: 'kg',
+    category: 'grains'
+  })
   const [showAddForm, setShowAddForm] = useState(false)
 
+  // Load products from API on mount
+  useEffect(() => {
+    loadProducts()
+  }, [])
+
+  const loadProducts = async () => {
+    try {
+      setLoading(true)
+      setError('')
+      
+      if (userData?.id) {
+        const response = await getProducts({ farmerId: userData.id })
+        setProducts(response.products || [])
+      } else {
+        // Fallback to demo data if no user ID
+        setProducts([
+          { id: 1, name: 'Wheat', quantity: '100 kg', price: '₹2/kg', status: 'Available' },
+          { id: 2, name: 'Rice', quantity: '50 kg', price: '₹3/kg', status: 'Available' },
+          { id: 3, name: 'Corn', quantity: '75 kg', price: '₹1.5/kg', status: 'Sold Out' }
+        ])
+      }
+    } catch (err) {
+      console.warn('Failed to load products from API, using demo data:', err.message)
+      setError('Using demo data. Start server with: npm run server')
+      // Fallback to demo data
+      setProducts([
+        { id: 1, name: 'Wheat', quantity: '100 kg', price: '₹2/kg', status: 'Available' },
+        { id: 2, name: 'Rice', quantity: '50 kg', price: '₹3/kg', status: 'Available' },
+        { id: 3, name: 'Corn', quantity: '75 kg', price: '₹1.5/kg', status: 'Sold Out' }
+      ])
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const stats = [
-    { label: 'Total Products', value: '3', icon: '📦' },
+    { label: 'Total Products', value: products.length.toString(), icon: '📦' },
     { label: 'Total Orders', value: '12', icon: '🛒' },
     { label: 'Revenue', value: '₹2,450', icon: '💰' },
     { label: 'Rating', value: '4.8/5', icon: '⭐' }
   ]
 
-  const addProduct = (e) => {
+  const addProduct = async (e) => {
     e.preventDefault()
-    if (newProduct.name && newProduct.quantity && newProduct.price) {
-      const product = {
-        id: products.length + 1,
-        ...newProduct,
-        status: 'Available'
+    setError('')
+
+    try {
+      // Parse price and quantity
+      const priceMatch = newProduct.price.match(/₹?([\d.]+)/)
+      const quantityMatch = newProduct.quantity.match(/([\d.]+)\s*(\w+)/)
+      
+      const price = priceMatch ? parseFloat(priceMatch[1]) : parseFloat(newProduct.price)
+      const quantity = quantityMatch ? parseFloat(quantityMatch[1]) : parseFloat(newProduct.quantity)
+      const unit = quantityMatch ? quantityMatch[2] : (newProduct.unit || 'kg')
+
+      if (userData?.id) {
+        // Use API
+        const productData = {
+          name: newProduct.name,
+          description: newProduct.description || '',
+          price: price,
+          quantity: quantity,
+          unit: unit,
+          farmerId: userData.id,
+          category: newProduct.category || 'grains'
+        }
+
+        const response = await createProduct(productData)
+        setProducts([...products, response.product])
+      } else {
+        // Fallback to local state
+        const product = {
+          id: Date.now().toString(),
+          name: newProduct.name,
+          quantity: `${quantity} ${unit}`,
+          price: `₹${price}/${unit}`,
+          status: 'Available'
+        }
+        setProducts([...products, product])
       }
-      setProducts([...products, product])
-      setNewProduct({ name: '', quantity: '', price: '' })
+
+      setNewProduct({ 
+        name: '', 
+        description: '',
+        quantity: '', 
+        price: '',
+        unit: 'kg',
+        category: 'grains'
+      })
       setShowAddForm(false)
+    } catch (err) {
+      setError(err.message || 'Failed to create product')
+      console.error('Error creating product:', err)
+    }
+  }
+
+  const handleDeleteProduct = async (productId) => {
+    if (!window.confirm('Are you sure you want to delete this product?')) {
+      return
+    }
+
+    try {
+      setError('')
+      if (userData?.id && typeof productId === 'string') {
+        await deleteProduct(productId)
+      }
+      setProducts(products.filter(p => p.id !== productId))
+    } catch (err) {
+      setError(err.message || 'Failed to delete product')
+      console.error('Error deleting product:', err)
     }
   }
 
@@ -138,6 +236,19 @@ export default function FarmerDashboard({ userData, handleLogout }) {
               </button>
             </div>
 
+            {error && (
+              <div style={{ 
+                padding: '0.75rem', 
+                margin: '1rem 0', 
+                background: '#fff3cd', 
+                color: '#856404', 
+                borderRadius: '5px',
+                fontSize: '0.9rem'
+              }}>
+                {error}
+              </div>
+            )}
+
             {showAddForm && (
               <form onSubmit={addProduct} className="add-form">
                 <div className="form-group">
@@ -152,6 +263,14 @@ export default function FarmerDashboard({ userData, handleLogout }) {
                 <div className="form-group">
                   <input 
                     type="text" 
+                    placeholder="Description (optional)"
+                    value={newProduct.description}
+                    onChange={(e) => setNewProduct({...newProduct, description: e.target.value})}
+                  />
+                </div>
+                <div className="form-group">
+                  <input 
+                    type="text" 
                     placeholder="Quantity (e.g., 100 kg)"
                     value={newProduct.quantity}
                     onChange={(e) => setNewProduct({...newProduct, quantity: e.target.value})}
@@ -161,36 +280,73 @@ export default function FarmerDashboard({ userData, handleLogout }) {
                 <div className="form-group">
                   <input 
                     type="text" 
-                    placeholder="Price (e.g., ₹2/kg)"
+                    placeholder="Price (e.g., ₹2/kg or just 2)"
                     value={newProduct.price}
                     onChange={(e) => setNewProduct({...newProduct, price: e.target.value})}
                     required
                   />
                 </div>
-                <button type="submit" className="submit-btn">Add Product</button>
+                <div className="form-group">
+                  <select
+                    value={newProduct.category}
+                    onChange={(e) => setNewProduct({...newProduct, category: e.target.value})}
+                  >
+                    <option value="grains">Grains</option>
+                    <option value="vegetables">Vegetables</option>
+                    <option value="fruits">Fruits</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <button type="submit" className="submit-btn" disabled={loading}>
+                  {loading ? 'Adding...' : 'Add Product'}
+                </button>
               </form>
             )}
 
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Product Name</th>
-                  <th>Quantity</th>
-                  <th>Price</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {products.map(product => (
-                  <tr key={product.id}>
-                    <td>{product.name}</td>
-                    <td>{product.quantity}</td>
-                    <td>{product.price}</td>
-                    <td><span className={`badge ${product.status === 'Available' ? 'available' : 'sold-out'}`}>{product.status}</span></td>
+            {loading && products.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '2rem' }}>Loading products...</div>
+            ) : (
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Product Name</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {products.map(product => (
+                    <tr key={product.id}>
+                      <td>{product.name}</td>
+                      <td>{product.quantity || `${product.quantity} ${product.unit || 'kg'}`}</td>
+                      <td>{product.price || `₹${product.price}/${product.unit || 'kg'}`}</td>
+                      <td>
+                        <span className={`badge ${(product.status || 'available') === 'available' ? 'available' : 'sold-out'}`}>
+                          {product.status || 'Available'}
+                        </span>
+                      </td>
+                      <td>
+                        <button 
+                          onClick={() => handleDeleteProduct(product.id)}
+                          style={{ 
+                            padding: '0.25rem 0.5rem', 
+                            background: '#dc3545', 
+                            color: 'white', 
+                            border: 'none',
+                            borderRadius: '3px',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         )}
 

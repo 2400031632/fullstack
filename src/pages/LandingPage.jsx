@@ -5,10 +5,10 @@ export default function LandingPage({ navigateTo }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   const features = [
-    { icon: '🚜', title: 'For Farmers', description: 'Sell your agricultural products directly to buyers' },
-    { icon: '🛒', title: 'For Buyers', description: 'Fresh produce at fair prices from local farmers' },
-    { icon: '⚙️', title: 'For Admin', description: 'Manage platform, transactions, and users' },
-    { icon: '📊', title: 'Real-time Analytics', description: 'Track orders and market trends' }
+    { icon: '🚜', title: 'For Farmers', description: 'Sell your agricultural products directly to buyers', page: 'farmerPage' },
+    { icon: '🛒', title: 'For Buyers', description: 'Fresh produce at fair prices from local farmers', page: 'buyerPage' },
+    { icon: '⚙️', title: 'For Admin', description: 'Manage platform, transactions, and users', page: 'adminPage' },
+    { icon: '📊', title: 'Real-time Analytics', description: 'Track orders and market trends', page: 'analytics' }
   ]
 
   return (
@@ -43,10 +43,16 @@ export default function LandingPage({ navigateTo }) {
         <h2>Why Choose Agri-Connect?</h2>
         <div className="features-grid">
           {features.map((feature, index) => (
-            <div key={index} className="feature-card">
+            <div 
+              key={index} 
+              className="feature-card"
+              onClick={() => navigateTo(feature.page)}
+              style={{ cursor: 'pointer' }}
+            >
               <div className="feature-icon">{feature.icon}</div>
               <h3>{feature.title}</h3>
               <p>{feature.description}</p>
+              <button className="feature-btn">Learn More →</button>
             </div>
           ))}
         </div>

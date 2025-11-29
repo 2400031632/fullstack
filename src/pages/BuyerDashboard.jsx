@@ -1,23 +1,70 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { getProducts } from '../utils/api'
 import '../styles/BuyerDashboard.css'
 
-export default function BuyerDashboard({ userData, handleLogout }) {
+export default function BuyerDashboard({ userData, handleLogout, navigateTo }) {
   const [activeTab, setActiveTab] = useState('browse')
-  const [cart, setCart] = useState([])
-  const [products, setProducts] = useState([
-    { id: 1, name: 'Fresh Wheat', price: 2, unit: '/kg', farmer: 'Raj Kumar', rating: 4.8, available: true },
-    { id: 2, name: 'Organic Rice', price: 3, unit: '/kg', farmer: 'Priya Singh', rating: 4.9, available: true },
-    { id: 3, name: 'Sweet Corn', price: 1.5, unit: '/kg', farmer: 'Amit Patel', rating: 4.5, available: true },
-    { id: 4, name: 'Farm Fresh Vegetables', price: 25, unit: '/bundle', farmer: 'Raj Kumar', rating: 4.7, available: true },
-    { id: 5, name: 'Organic Tomatoes', price: 2.5, unit: '/kg', farmer: 'Priya Singh', rating: 4.6, available: true },
-    { id: 6, name: 'Fresh Potatoes', price: 1, unit: '/kg', farmer: 'Amit Patel', rating: 4.4, available: true }
-  ])
+  const [cart, setCart] = useState(() => {
+    try {
+      const saved = localStorage.getItem('cart')
+      return saved ? JSON.parse(saved) : []
+    } catch (e) {
+      return []
+    }
+  })
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [orders, setOrders] = useState([
     { id: 101, product: 'Wheat', quantity: '20 kg', total: '₹40', status: 'Delivered', date: 'Nov 15' },
     { id: 102, product: 'Rice', quantity: '10 kg', total: '₹30', status: 'In Transit', date: 'Nov 22' },
     { id: 103, product: 'Corn', quantity: '5 kg', total: '₹7.50', status: 'Pending', date: 'Nov 28' }
   ])
   const [searchTerm, setSearchTerm] = useState('')
+
+  // Load products from API on mount
+  useEffect(() => {
+    loadProducts()
+  }, [])
+
+  const loadProducts = async () => {
+    try {
+      setLoading(true)
+      setError('')
+      
+      const response = await getProducts({ status: 'available' })
+      
+      // Transform API products to match component format
+      const transformedProducts = (response.products || []).map(product => ({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        unit: `/${product.unit || 'kg'}`,
+        farmer: 'Farmer', // You can enhance this by fetching farmer details
+        rating: 4.5,
+        available: product.status === 'available',
+        description: product.description,
+        quantity: product.quantity,
+        category: product.category
+      }))
+      
+      setProducts(transformedProducts)
+    } catch (err) {
+      console.warn('Failed to load products from API, using demo data:', err.message)
+      setError('Using demo data. Start server with: npm run server')
+      // Fallback to demo data
+      setProducts([
+        { id: 1, name: 'Fresh Wheat', price: 2, unit: '/kg', farmer: 'Raj Kumar', rating: 4.8, available: true },
+        { id: 2, name: 'Organic Rice', price: 3, unit: '/kg', farmer: 'Priya Singh', rating: 4.9, available: true },
+        { id: 3, name: 'Sweet Corn', price: 1.5, unit: '/kg', farmer: 'Amit Patel', rating: 4.5, available: true },
+        { id: 4, name: 'Farm Fresh Vegetables', price: 25, unit: '/bundle', farmer: 'Raj Kumar', rating: 4.7, available: true },
+        { id: 5, name: 'Organic Tomatoes', price: 2.5, unit: '/kg', farmer: 'Priya Singh', rating: 4.6, available: true },
+        { id: 6, name: 'Fresh Potatoes', price: 1, unit: '/kg', farmer: 'Amit Patel', rating: 4.4, available: true }
+      ])
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const stats = [
     { label: 'Total Orders', value: '8', icon: '📦' },
@@ -27,16 +74,11 @@ export default function BuyerDashboard({ userData, handleLogout }) {
   ]
 
   const addToCart = (product) => {
-    const existingItem = cart.find(item => item.id === product.id)
-    if (existingItem) {
-      setCart(cart.map(item => 
-        item.id === product.id 
-          ? { ...item, quantity: item.quantity + 1 }
-          : item
-      ))
-    } else {
-      setCart([...cart, { ...product, quantity: 1 }])
-    }
+    // Redirect to product order page so user can set quantity/discounts
+    try {
+      sessionStorage.setItem('selectedProduct', JSON.stringify(product))
+    } catch (e) {}
+    navigateTo('productOrder')
   }
 
   const removeFromCart = (id) => {
@@ -44,25 +86,35 @@ export default function BuyerDashboard({ userData, handleLogout }) {
   }
 
   const checkout = () => {
-    if (cart.length > 0) {
-      const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
-      const newOrder = {
-        id: Math.max(...orders.map(o => o.id), 0) + 1,
-        product: cart.map(i => i.name).join(', '),
-        quantity: cart.reduce((sum, i) => sum + i.quantity, 0) + ' items',
-        total: '₹' + total.toFixed(2),
-        status: 'Pending',
-        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-      }
-      setOrders([newOrder, ...orders])
-      setCart([])
-      alert('Order placed successfully!')
-    }
+    // Navigate to global checkout page
+    try {
+      sessionStorage.setItem('cart', JSON.stringify(cart))
+    } catch (e) {}
+    navigateTo('checkout')
   }
+
+  // Persist cart to localStorage whenever it changes
+  useEffect(() => {
+    try {
+      localStorage.setItem('cart', JSON.stringify(cart))
+    } catch (e) {}
+  }, [cart])
+
+  // If redirected from product order, open cart tab
+  useEffect(() => {
+    try {
+      const openCart = sessionStorage.getItem('openCartTab')
+      if (openCart === 'true') {
+        setActiveTab('cart')
+        sessionStorage.removeItem('openCartTab')
+      }
+    } catch (e) {}
+  }, [])
 
   const filteredProducts = products.filter(p => 
     p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.farmer.toLowerCase().includes(searchTerm.toLowerCase())
+    (p.farmer && p.farmer.toLowerCase().includes(searchTerm.toLowerCase())) ||
+    (p.description && p.description.toLowerCase().includes(searchTerm.toLowerCase()))
   )
 
   const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
@@ -138,6 +190,20 @@ export default function BuyerDashboard({ userData, handleLogout }) {
         {activeTab === 'browse' && (
           <div className="tab-content">
             <h2>Browse Products</h2>
+            
+            {error && (
+              <div style={{ 
+                padding: '0.75rem', 
+                margin: '1rem 0', 
+                background: '#fff3cd', 
+                color: '#856404', 
+                borderRadius: '5px',
+                fontSize: '0.9rem'
+              }}>
+                {error}
+              </div>
+            )}
+
             <div className="search-bar">
               <input 
                 type="text" 
@@ -145,10 +211,19 @@ export default function BuyerDashboard({ userData, handleLogout }) {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
+              <button 
+                onClick={loadProducts}
+                style={{ marginLeft: '0.5rem', padding: '0.5rem 1rem' }}
+              >
+                Refresh
+              </button>
             </div>
 
-            <div className="products-grid">
-              {filteredProducts.map(product => (
+            {loading && products.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '2rem' }}>Loading products...</div>
+            ) : (
+              <div className="products-grid">
+                {filteredProducts.map(product => (
                 <div key={product.id} className="product-card">
                   <div className="product-header">
                     <h3>{product.name}</h3>
@@ -170,7 +245,8 @@ export default function BuyerDashboard({ userData, handleLogout }) {
                   </button>
                 </div>
               ))}
-            </div>
+              </div>
+            )}
           </div>
         )}
 

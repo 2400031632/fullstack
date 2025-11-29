@@ -1,0 +1,169 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "name": "Raj Kumar",
+      "email": "raj@farmer.com",
+      "password": "password123",
+      "role": "farmer",
+      "createdAt": "2025-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "2",
+      "name": "Priya Singh",
+      "email": "priya@farmer.com",
+      "password": "password123",
+      "role": "farmer",
+      "createdAt": "2025-01-02T00:00:00.000Z"
+    },
+    {
+      "id": "3",
+      "name": "Amit Patel",
+      "email": "amit@farmer.com",
+      "password": "password123",
+      "role": "farmer",
+      "createdAt": "2025-01-03T00:00:00.000Z"
+    },
+    {
+      "id": "4",
+      "name": "John Buyer",
+      "email": "john@buyer.com",
+      "password": "password123",
+      "role": "buyer",
+      "createdAt": "2025-01-04T00:00:00.000Z"
+    },
+    {
+      "id": "5",
+      "name": "Admin User",
+      "email": "admin@agri.com",
+      "password": "admin123",
+      "role": "admin",
+      "createdAt": "2025-01-01T00:00:00.000Z"
+    }
+  ],
+  "products": [
+    {
+      "id": "1",
+      "name": "Fresh Wheat",
+      "description": "High quality organic wheat",
+      "price": 25.50,
+      "quantity": 100,
+      "unit": "kg",
+      "farmerId": "1",
+      "category": "grains",
+      "status": "available",
+      "createdAt": "2025-01-10T00:00:00.000Z",
+      "updatedAt": "2025-01-10T00:00:00.000Z"
+    },
+    {
+      "id": "2",
+      "name": "Organic Rice",
+      "description": "Premium basmati rice",
+      "price": 35.00,
+      "quantity": 80,
+      "unit": "kg",
+      "farmerId": "2",
+      "category": "grains",
+      "status": "available",
+      "createdAt": "2025-01-11T00:00:00.000Z",
+      "updatedAt": "2025-01-11T00:00:00.000Z"
+    },
+    {
+      "id": "3",
+      "name": "Sweet Corn",
+      "description": "Fresh sweet corn",
+      "price": 15.00,
+      "quantity": 50,
+      "unit": "kg",
+      "farmerId": "3",
+      "category": "vegetables",
+      "status": "available",
+      "createdAt": "2025-01-12T00:00:00.000Z",
+      "updatedAt": "2025-01-12T00:00:00.000Z"
+    },
+    {
+      "id": "4",
+      "name": "Farm Fresh Vegetables",
+      "description": "Mixed seasonal vegetables",
+      "price": 25.00,
+      "quantity": 30,
+      "unit": "bundle",
+      "farmerId": "1",
+      "category": "vegetables",
+      "status": "available",
+      "createdAt": "2025-01-13T00:00:00.000Z",
+      "updatedAt": "2025-01-13T00:00:00.000Z"
+    },
+    {
+      "id": "5",
+      "name": "Organic Tomatoes",
+      "description": "Fresh organic tomatoes",
+      "price": 30.00,
+      "quantity": 40,
+      "unit": "kg",
+      "farmerId": "2",
+      "category": "vegetables",
+      "status": "available",
+      "createdAt": "2025-01-14T00:00:00.000Z",
+      "updatedAt": "2025-01-14T00:00:00.000Z"
+    },
+    {
+      "id": "6",
+      "name": "Fresh Potatoes",
+      "description": "Premium quality potatoes",
+      "price": 20.00,
+      "quantity": 60,
+      "unit": "kg",
+      "farmerId": "3",
+      "category": "vegetables",
+      "status": "available",
+      "createdAt": "2025-01-15T00:00:00.000Z",
+      "updatedAt": "2025-01-15T00:00:00.000Z"
+    }
+  ],
+  "orders": [
+    {
+      "id": "101",
+      "buyerId": "4",
+      "farmerId": "1",
+      "productId": "1",
+      "productName": "Fresh Wheat",
+      "quantity": 20,
+      "unit": "kg",
+      "price": 25.50,
+      "total": 510.00,
+      "status": "pending",
+      "createdAt": "2025-01-20T00:00:00.000Z",
+      "updatedAt": "2025-01-20T00:00:00.000Z"
+    },
+    {
+      "id": "102",
+      "buyerId": "4",
+      "farmerId": "2",
+      "productId": "2",
+      "productName": "Organic Rice",
+      "quantity": 10,
+      "unit": "kg",
+      "price": 35.00,
+      "total": 350.00,
+      "status": "delivered",
+      "createdAt": "2025-01-21T00:00:00.000Z",
+      "updatedAt": "2025-01-22T00:00:00.000Z"
+    },
+    {
+      "id": "103",
+      "buyerId": "4",
+      "farmerId": "3",
+      "productId": "3",
+      "productName": "Sweet Corn",
+      "quantity": 5,
+      "unit": "kg",
+      "price": 15.00,
+      "total": 75.00,
+      "status": "in-transit",
+      "createdAt": "2025-01-22T00:00:00.000Z",
+      "updatedAt": "2025-01-23T00:00:00.000Z"
+    }
+  ]
+}
+

@@ -193,6 +193,38 @@ body {
   box-shadow: 0 10px 30px rgba(45, 80, 22, 0.2);
 }
 
+.feature-btn {
+  margin-top: 1rem;
+  padding: 0.6rem 1.2rem;
+  background: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.3s;
+}
+
+.feature-btn:hover {
+  background: #45a049;
+}
+
+.back-link {
+  background: transparent;
+  border: 1px solid #4CAF50;
+  color: #4CAF50;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+
+.back-link:hover {
+  background: #4CAF50;
+  color: white;
+}
+
 .feature-icon {
   font-size: 3rem;
   margin-bottom: 1rem;
