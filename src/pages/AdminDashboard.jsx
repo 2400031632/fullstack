@@ -9,9 +9,9 @@ export default function AdminDashboard({ userData, handleLogout }) {
     { id: 3, name: 'Amit Patel', location: 'Gujarat', products: 7, verified: false }
   ])
   const [orders, setOrders] = useState([
-    { id: 101, buyer: 'User1', farmer: 'Raj Kumar', product: 'Wheat', amount: '$120', status: 'Completed' },
-    { id: 102, buyer: 'User2', farmer: 'Priya Singh', product: 'Rice', amount: '$85', status: 'Pending' },
-    { id: 103, buyer: 'User3', farmer: 'Amit Patel', product: 'Corn', amount: '$150', status: 'Completed' }
+    { id: 101, buyer: 'User1', farmer: 'Raj Kumar', product: 'Wheat', amount: '₹120', status: 'Completed' },
+    { id: 102, buyer: 'User2', farmer: 'Priya Singh', product: 'Rice', amount: '₹85', status: 'Pending' },
+    { id: 103, buyer: 'User3', farmer: 'Amit Patel', product: 'Corn', amount: '₹150', status: 'Completed' }
   ])
   const [users, setUsers] = useState([
     { id: 1, name: 'Rahul Sharma', email: 'rahul@agri.com', role: 'Buyer', active: true },
@@ -23,7 +23,7 @@ export default function AdminDashboard({ userData, handleLogout }) {
     { label: 'Total Users', value: '1,250', icon: '👥' },
     { label: 'Active Farmers', value: '342', icon: '🚜' },
     { label: 'Total Orders', value: '5,678', icon: '📦' },
-    { label: 'Revenue', value: '$45,230', icon: '💰' }
+    { label: 'Revenue', value: '₹45,230', icon: '💰' }
   ]
 
   const verifyFarmer = (id) => {

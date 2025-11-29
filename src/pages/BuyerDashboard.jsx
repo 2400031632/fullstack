@@ -13,15 +13,15 @@ export default function BuyerDashboard({ userData, handleLogout }) {
     { id: 6, name: 'Fresh Potatoes', price: 1, unit: '/kg', farmer: 'Amit Patel', rating: 4.4, available: true }
   ])
   const [orders, setOrders] = useState([
-    { id: 101, product: 'Wheat', quantity: '20 kg', total: '$40', status: 'Delivered', date: 'Nov 15' },
-    { id: 102, product: 'Rice', quantity: '10 kg', total: '$30', status: 'In Transit', date: 'Nov 22' },
-    { id: 103, product: 'Corn', quantity: '5 kg', total: '$7.50', status: 'Pending', date: 'Nov 28' }
+    { id: 101, product: 'Wheat', quantity: '20 kg', total: '₹40', status: 'Delivered', date: 'Nov 15' },
+    { id: 102, product: 'Rice', quantity: '10 kg', total: '₹30', status: 'In Transit', date: 'Nov 22' },
+    { id: 103, product: 'Corn', quantity: '5 kg', total: '₹7.50', status: 'Pending', date: 'Nov 28' }
   ])
   const [searchTerm, setSearchTerm] = useState('')
 
   const stats = [
     { label: 'Total Orders', value: '8', icon: '📦' },
-    { label: 'Total Spent', value: '$245', icon: '💰' },
+    { label: 'Total Spent', value: '₹245', icon: '💰' },
     { label: 'Saved Items', value: '3', icon: '❤️' },
     { label: 'Member Since', value: '3 months', icon: '📅' }
   ]
@@ -50,7 +50,7 @@ export default function BuyerDashboard({ userData, handleLogout }) {
         id: Math.max(...orders.map(o => o.id), 0) + 1,
         product: cart.map(i => i.name).join(', '),
         quantity: cart.reduce((sum, i) => sum + i.quantity, 0) + ' items',
-        total: '$' + total.toFixed(2),
+        total: '₹' + total.toFixed(2),
         status: 'Pending',
         date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
       }
@@ -155,8 +155,8 @@ export default function BuyerDashboard({ userData, handleLogout }) {
                     <span className="rating">⭐ {product.rating}</span>
                   </div>
                   <p className="farmer-name">By {product.farmer}</p>
-                  <div className="product-details">
-                    <span className="price">${product.price}<small>{product.unit}</small></span>
+                    <div className="product-details">
+                    <span className="price">₹{product.price}<small>{product.unit}</small></span>
                     <span className={`availability ${product.available ? 'available' : 'unavailable'}`}>
                       {product.available ? '✓ Available' : '✗ Out of Stock'}
                     </span>
@@ -201,9 +201,9 @@ export default function BuyerDashboard({ userData, handleLogout }) {
                     {cart.map(item => (
                       <tr key={item.id}>
                         <td>{item.name}</td>
-                        <td>${item.price}{item.unit}</td>
+                        <td>₹{item.price}{item.unit}</td>
                         <td>{item.quantity}</td>
-                        <td>${(item.price * item.quantity).toFixed(2)}</td>
+                        <td>₹{(item.price * item.quantity).toFixed(2)}</td>
                         <td>
                           <button 
                             onClick={() => removeFromCart(item.id)}
@@ -220,15 +220,15 @@ export default function BuyerDashboard({ userData, handleLogout }) {
                 <div className="cart-summary">
                   <div className="summary-item">
                     <span>Subtotal:</span>
-                    <span>${cartTotal.toFixed(2)}</span>
+                    <span>₹{cartTotal.toFixed(2)}</span>
                   </div>
                   <div className="summary-item">
                     <span>Shipping:</span>
-                    <span>$5.00</span>
+                    <span>₹5.00</span>
                   </div>
                   <div className="summary-item total">
                     <span>Total:</span>
-                    <span>${(cartTotal + 5).toFixed(2)}</span>
+                    <span>₹{(cartTotal + 5).toFixed(2)}</span>
                   </div>
                   <button onClick={checkout} className="checkout-btn">
                     Proceed to Checkout

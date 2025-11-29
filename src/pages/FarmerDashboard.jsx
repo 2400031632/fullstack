@@ -4,14 +4,14 @@ import '../styles/FarmerDashboard.css'
 export default function FarmerDashboard({ userData, handleLogout }) {
   const [activeTab, setActiveTab] = useState('products')
   const [products, setProducts] = useState([
-    { id: 1, name: 'Wheat', quantity: '100 kg', price: '$2/kg', status: 'Available' },
-    { id: 2, name: 'Rice', quantity: '50 kg', price: '$3/kg', status: 'Available' },
-    { id: 3, name: 'Corn', quantity: '75 kg', price: '$1.5/kg', status: 'Sold Out' }
+    { id: 1, name: 'Wheat', quantity: '100 kg', price: '₹2/kg', status: 'Available' },
+    { id: 2, name: 'Rice', quantity: '50 kg', price: '₹3/kg', status: 'Available' },
+    { id: 3, name: 'Corn', quantity: '75 kg', price: '₹1.5/kg', status: 'Sold Out' }
   ])
   const [orders, setOrders] = useState([
-    { id: 101, buyer: 'User1', product: 'Wheat', qty: '20 kg', amount: '$40', status: 'Pending' },
-    { id: 102, buyer: 'User2', product: 'Rice', qty: '10 kg', amount: '$30', status: 'Delivered' },
-    { id: 103, buyer: 'User3', product: 'Wheat', qty: '15 kg', amount: '$30', status: 'In Transit' }
+    { id: 101, buyer: 'User1', product: 'Wheat', qty: '20 kg', amount: '₹40', status: 'Pending' },
+    { id: 102, buyer: 'User2', product: 'Rice', qty: '10 kg', amount: '₹30', status: 'Delivered' },
+    { id: 103, buyer: 'User3', product: 'Wheat', qty: '15 kg', amount: '₹30', status: 'In Transit' }
   ])
   const [newProduct, setNewProduct] = useState({ name: '', quantity: '', price: '' })
   const [showAddForm, setShowAddForm] = useState(false)
@@ -19,7 +19,7 @@ export default function FarmerDashboard({ userData, handleLogout }) {
   const stats = [
     { label: 'Total Products', value: '3', icon: '📦' },
     { label: 'Total Orders', value: '12', icon: '🛒' },
-    { label: 'Revenue', value: '$2,450', icon: '💰' },
+    { label: 'Revenue', value: '₹2,450', icon: '💰' },
     { label: 'Rating', value: '4.8/5', icon: '⭐' }
   ]
 
@@ -161,7 +161,7 @@ export default function FarmerDashboard({ userData, handleLogout }) {
                 <div className="form-group">
                   <input 
                     type="text" 
-                    placeholder="Price (e.g., $2/kg)"
+                    placeholder="Price (e.g., ₹2/kg)"
                     value={newProduct.price}
                     onChange={(e) => setNewProduct({...newProduct, price: e.target.value})}
                     required
@@ -245,15 +245,15 @@ export default function FarmerDashboard({ userData, handleLogout }) {
             <div className="earnings-summary">
               <div className="earnings-card">
                 <h3>This Month</h3>
-                <p className="amount">$1,250</p>
+                <p className="amount">₹1,250</p>
               </div>
               <div className="earnings-card">
                 <h3>Total Earnings</h3>
-                <p className="amount">$5,680</p>
+                <p className="amount">₹5,680</p>
               </div>
               <div className="earnings-card">
                 <h3>Pending Payouts</h3>
-                <p className="amount">$340</p>
+                <p className="amount">₹340</p>
               </div>
             </div>
 
@@ -271,19 +271,19 @@ export default function FarmerDashboard({ userData, handleLogout }) {
                 <tr>
                   <td>Nov 20, 2025</td>
                   <td>5</td>
-                  <td>$350</td>
+                  <td>₹350</td>
                   <td><span className="badge completed">Paid</span></td>
                 </tr>
                 <tr>
                   <td>Nov 15, 2025</td>
                   <td>3</td>
-                  <td>$220</td>
+                  <td>₹220</td>
                   <td><span className="badge completed">Paid</span></td>
                 </tr>
                 <tr>
                   <td>Nov 28, 2025</td>
                   <td>4</td>
-                  <td>$340</td>
+                  <td>₹340</td>
                   <td><span className="badge pending">Pending</span></td>
                 </tr>
               </tbody>
