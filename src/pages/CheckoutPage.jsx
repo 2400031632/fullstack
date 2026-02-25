@@ -29,10 +29,7 @@ export default function CheckoutPage({ navigateTo, userData }) {
   const subtotal = cart.reduce((s, i) => s + (Number(i.subtotal) || (i.price * i.quantity)), 0)
 
   const computeOverallDiscount = () => {
-    // Support codes here:
-    // AGRI20 => 20% off if subtotal >= 500
-    // BULK50 => flat ₹50 off if subtotal >= 250
-    // default => none
+    
     const code = discountCode.trim().toUpperCase()
     if (code === 'AGRI20') {
       if (subtotal >= 500) return subtotal * 0.20
